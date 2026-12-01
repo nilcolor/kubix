@@ -57,7 +57,9 @@ public struct APIRequest: Sendable, CustomStringConvertible {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         request.timeoutInterval = TransportPolicy.policy(for: purpose).idleTimeout
-        request.setValue(accept, forHTTPHeaderField: "Accept")
+        // Like kubectl, the upgrade carries no Accept: EKS 1.36 answers exec with
+        // `Accept: application/json` by 406 instead of 101 Switching Protocols.
+        if purpose != .webSocket { request.setValue(accept, forHTTPHeaderField: "Accept") }
         return request
     }
 

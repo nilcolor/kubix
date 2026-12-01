@@ -112,7 +112,7 @@ import Testing
         #expect(query.filter { $0.name == "tty" }.map(\.value) == ["true"])
         #expect(query.count == command.count + 5)
         #expect(request.tty && !request.stderr)
-        #expect(outgoing.value(forHTTPHeaderField: "Accept") == "application/json")
+        #expect(outgoing.value(forHTTPHeaderField: "Accept") == nil)
         #expect(outgoing.value(forHTTPHeaderField: "Authorization") == nil)
         #expect(outgoing.value(forHTTPHeaderField: "Sec-WebSocket-Protocol") == nil)
         #expect(!request.description.contains("printf"))
