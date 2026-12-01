@@ -3,7 +3,7 @@
 Kubix is a native macOS Kubernetes client. Versions are read-only plus logs and
 shells, except where an entry says otherwise.
 
-## Unreleased
+## v0.5 — 2026-12-01
 
 - **Shells open again on Kubernetes 1.36.** The exec upgrade no longer sends
   `Accept: application/json`, which an EKS 1.36 API server refuses with
