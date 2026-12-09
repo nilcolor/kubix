@@ -10,13 +10,19 @@ struct ClusterSidebar: View {
             List(selection: selection) {
                 Section("Clusters") {
                     ForEach(store.clusters) { cluster in
-                        ClusterSection(cluster: cluster, actions: actions)
+                        ClusterSection(cluster: cluster)
                     }
                 }
             }
             // Explicit, because the sidebar look is no longer inherited from a NavigationSplitView.
             .listStyle(.sidebar)
-            .onKeyPress(.return) { connectSelected() }
+            .contextMenu(forSelectionType: SidebarSelection.self, menu: clusterMenu) { rows in
+                rows.first.map { connectIfIdle($0.clusterName) }
+            }
+            .onKeyPress(.return) {
+                guard let name = store.sidebarSelection?.clusterName else { return .ignored }
+                return connectIfIdle(name) ? .handled : .ignored
+            }
             Divider()
             SidebarFooter(store: store, actions: actions)
         }
@@ -26,15 +32,32 @@ struct ClusterSidebar: View {
         Binding(get: { store.sidebarSelection }, set: { value in value.map(actions.selectSidebar) })
     }
 
-    /// Return on a selected row is the keyboard route to Connect: a hover-revealed button alone is
-    /// unreachable without a pointer.
-    private func connectSelected() -> KeyPress.Result {
-        guard let name = store.sidebarSelection?.clusterName,
-              let cluster = store.clusters.first(where: { $0.id == name }), cluster.state != .connected else {
-            return .ignored
+    /// Double-click and Return on a row both connect its cluster. A connect already in flight is left
+    /// alone: restarting it would retire the probe and could open a second browser login.
+    @discardableResult
+    private func connectIfIdle(_ name: String) -> Bool {
+        guard let cluster = cluster(named: name), cluster.state == .disconnected || cluster.state.isFailed else {
+            return false
         }
         actions.connect(contextNamed: name)
-        return .handled
+        return true
+    }
+
+    /// On the list rather than each row, beside the double-click action: a row's own tap gesture would
+    /// swallow the single click that selects it.
+    @ViewBuilder
+    private func clusterMenu(_ rows: Set<SidebarSelection>) -> some View {
+        if rows.count == 1, let row = rows.first, row.kind == nil, let cluster = cluster(named: row.clusterName) {
+            if cluster.state == .connected {
+                Button("Disconnect") { actions.disconnect(contextNamed: cluster.id) }
+            } else {
+                Button(cluster.state.isFailed ? "Retry Connect" : "Connect") { actions.connect(contextNamed: cluster.id) }
+            }
+        }
+    }
+
+    private func cluster(named name: String) -> ClusterStatus? {
+        store.clusters.first { $0.id == name }
     }
 }
 
@@ -46,11 +69,10 @@ struct ClusterSidebar: View {
 /// bulk of the sidebar, and both say what the overview pane says with room to explain it.
 private struct ClusterSection: View {
     let cluster: ClusterStatus
-    let actions: AppActions
     @State private var expanded = true
 
     var body: some View {
-        ClusterRow(cluster: cluster, expanded: $expanded, actions: actions)
+        ClusterRow(cluster: cluster, expanded: $expanded)
             .tag(SidebarSelection.cluster(cluster.id))
         if cluster.state == .connected, expanded {
             ForEach(ResourceKind.allCases, id: \.self) { kind in
@@ -67,7 +89,6 @@ private struct ClusterSection: View {
 private struct ClusterRow: View {
     let cluster: ClusterStatus
     @Binding var expanded: Bool
-    let actions: AppActions
 
     var body: some View {
         HStack(spacing: 6) {
@@ -93,13 +114,6 @@ private struct ClusterRow: View {
             }
             Spacer(minLength: 4)
             if cluster.state == .connecting { ProgressView().controlSize(.small) }
-        }
-        .contextMenu {
-            if cluster.state == .connected {
-                Button("Disconnect") { actions.disconnect(contextNamed: cluster.id) }
-            } else {
-                Button(cluster.state.isFailed ? "Retry Connect" : "Connect") { actions.connect(contextNamed: cluster.id) }
-            }
         }
     }
 }
