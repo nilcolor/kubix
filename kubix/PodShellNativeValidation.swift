@@ -70,7 +70,15 @@ import KubixCore
         guard let event = NSEvent.mouseEvent(
             with: .rightMouseDown, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
             context: nil, eventNumber: 0, clickCount: 1, pressure: 1
-        ), let menu = table.menu(for: event), menu.items.map(\.title) == ["Shell", "Logs", "", "Delete Pod…"] else { throw Failure.assertion }
+        ), let menu = table.menu(for: event),
+              menu.items.map(\.title) == ["Shell", "Logs", "", "Copy kubectl Command", "", "Delete Pod…"],
+              let commands = menu.items[3].submenu,
+              commands.items.map(\.title) == PodCommand.allCases.map(\.title)
+        else { throw Failure.assertion }
+        // The context switch names no pod; every other command must name the clicked one.
+        let lines = commands.items.map { $0.representedObject as? String ?? "" }
+        guard lines.allSatisfy({ $0.hasPrefix("kubectl ") }), lines.dropFirst().allSatisfy({ $0.contains(" zulu") })
+        else { throw Failure.assertion }
         menu.performActionForItem(at: 0)
     }
 

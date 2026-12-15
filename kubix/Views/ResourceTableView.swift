@@ -147,6 +147,9 @@ struct NativeResourceTable: NSViewRepresentable {
         }
         table.openLogs = { [weak coordinator = context.coordinator] row in coordinator?.logsAction(row: row) }
         table.deletePod = { [weak coordinator = context.coordinator] row in coordinator?.deleteAction(row: row) }
+        table.podCommand = { [weak coordinator = context.coordinator] row, command in
+            coordinator?.command(command, row: row)
+        }
         table.identifier = NSUserInterfaceItemIdentifier("pod-table")
         table.delegate = context.coordinator
         table.dataSource = context.coordinator
@@ -214,6 +217,11 @@ struct NativeResourceTable: NSViewRepresentable {
         func deleteAction(row: Int) -> AppActions.PodDeleteMenuAction? {
             guard let presentation, presentation.rows.indices.contains(row) else { return nil }
             return actions.podDeleteMenuAction(uid: presentation.rows[row].id)
+        }
+
+        func command(_ command: PodCommand, row: Int) -> String? {
+            guard let presentation, presentation.rows.indices.contains(row) else { return nil }
+            return actions.podCommand(command, uid: presentation.rows[row].id)
         }
 
         func update(_ table: NSTableView, presentation next: ResourceTablePresentation, now: Date) {

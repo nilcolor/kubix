@@ -54,6 +54,10 @@ public enum ResourceKind: String, Hashable, Sendable, CaseIterable {
     /// means walking pods → ReplicaSets → Deployment ownerReferences, which this does not do.
     public var supportsUsageColumns: Bool { self == .pods }
 
+    /// `kubectl cp` takes only a pod, and a deployment's exec or logs would pick one replica for the
+    /// user without saying which.
+    public var supportsCommands: Bool { self == .pods }
+
     /// Both kinds can open logs, by different routes: a pod's own stream, or one per pod of a
     /// deployment interleaved into a single tab.
     public var supportsLogs: Bool { true }

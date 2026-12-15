@@ -7,7 +7,8 @@ skeleton, not a full cluster-management product.
 It talks directly to the Kubernetes API using `URLSession`, server-side Tables,
 watches, HTTP logs, and `v5.channel.k8s.io` WebSocket exec.
 
-- **No bundled or required `kubectl`.**
+- **No bundled or required `kubectl`.** Kubix can copy `kubectl` command
+  lines for a pod to the clipboard, but never runs them itself.
 - **No separate helper app.** The same executable runs as `kubix --pty-bridge`
   to relay terminal bytes and sizes. That branch does not acquire credentials or
   make Kubernetes requests; authentication stays in the parent app.
@@ -123,6 +124,16 @@ exec paths resolve against the kubeconfig file that supplied the entry.
    than deleted, and one refusal does not stop the rest. It uses the pod's normal grace period; the table shows it
    terminating and then gone. A pod owned by a controller is replaced — this is
    how you restart one replica. Deployments offer no delete.
+10. **Copy kubectl Command** on a pod row's context menu, or the clipboard
+   button beside Logs, copies a command line for that pod to paste into your
+   own terminal: switch `kubectl` to the row's context and namespace, copy a
+   file from or to the pod, open a shell, or follow its logs. Every command
+   except the switch names `--context` and `-n` itself, so it reaches the same
+   pod whatever context the terminal is on. The file commands copy
+   `/app/file.txt` to and from `./file.txt` — edit the paths after pasting —
+   and need `tar` in the container, as `kubectl cp` always does. The context
+   switch is the only one that changes anything locally: it sets the current
+   context, and that context's namespace, in your kubeconfig.
 
 A shell's pane closes itself when the remote command exits, since a finished
 session cannot be reconnected and its pane holds nothing usable; a nonzero exit

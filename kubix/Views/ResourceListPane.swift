@@ -123,6 +123,9 @@ private struct ListActions: View {
                     ContainerMenu(store: store, actions: actions)
                 }
             }
+            if kind.supportsCommands {
+                PodCommandMenu(store: store, actions: actions)
+            }
             if kind.supportsDelete, actions.offersPodDeletion {
                 Divider().frame(height: 22).padding(.horizontal, 4)
                 deleteButton
