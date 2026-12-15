@@ -9,6 +9,11 @@ shells, except where an entry says otherwise.
   failed cluster in the sidebar connects it, like Return on the selected row.
   Neither restarts a connect already in progress, so a second click no longer
   starts the probe, or a browser login, over again.
+- **Copy kubectl commands for a pod.** A pod row's context menu and a new
+  button beside Logs copy a ready-to-paste `kubectl` command for that pod:
+  switch to its context and namespace, copy a file from or to it, open a
+  shell, or follow its logs. Kubix never runs them, and still does not need
+  `kubectl`.
 
 ## v0.5 — 2026-12-01
 
