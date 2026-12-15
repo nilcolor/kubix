@@ -3,7 +3,7 @@
 Kubix is a native macOS Kubernetes client. Versions are read-only plus logs and
 shells, except where an entry says otherwise.
 
-## Unreleased
+## v0.6 — 2026-12-15
 
 - **Double-click a cluster to connect.** Double-clicking a disconnected or
   failed cluster in the sidebar connects it, like Return on the selected row.
