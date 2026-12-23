@@ -75,12 +75,18 @@ private struct ClusterSection: View {
         ClusterRow(cluster: cluster, expanded: $expanded)
             .tag(SidebarSelection.cluster(cluster.id))
         if cluster.state == .connected, expanded {
-            ForEach(ResourceKind.allCases, id: \.self) { kind in
-                Label(kind.title, systemImage: kind.symbol)
+            ForEach(rows, id: \.selection) { row in
+                Label(row.kind.title, systemImage: row.kind.symbol)
                     .padding(.leading, Self.indent)
-                    .tag(SidebarSelection.list(cluster.id, kind))
+                    .tag(row.selection)
             }
         }
+    }
+
+    /// Identified by cluster and kind: the List flattens its sections, so rows identified by kind alone
+    /// collide across connected clusters and select together, whatever their tags say.
+    private var rows: [(kind: ResourceKind, selection: SidebarSelection)] {
+        ResourceKind.allCases.map { ($0, .list(cluster.id, $0)) }
     }
 
     private static let indent: CGFloat = 20

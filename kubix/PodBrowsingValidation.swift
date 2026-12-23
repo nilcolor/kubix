@@ -114,10 +114,18 @@ import KubixCore
         try await checkDraftsAndStates(fixture, window: window, table: table)
         stage = "1253-row encoded pagination, expiry and measured native events"
         evidence["scale"] = try await PodScaleNativeValidation.check(fixture, table: table)
+        try await checkKindsAndClusters(fixture, window: window, table: table)
+    }
+
+    private static func checkKindsAndClusters(
+        _ fixture: PodBrowsingFixture, window: NSWindow, table: NSTableView
+    ) async throws {
         stage = "usage columns and computed age"
         evidence["usage"] = try await PodMetricsValidation.check(fixture, table: table)
         stage = "deployments list in the same pane"
         evidence["deployments"] = try await DeploymentListValidation.check(fixture, window: window, table: table)
+        stage = "sidebar rows of two connected clusters"
+        evidence["sidebarRows"] = try await PodSidebarValidation.checkListRows(fixture, window: window)
     }
 
     private static func checkTable(_ fixture: PodBrowsingFixture, window: NSWindow, table: NSTableView) async throws {

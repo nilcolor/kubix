@@ -67,6 +67,32 @@ import KubixCore
         )
     }
 
+    /// Two connected clusters offer the same kinds, so their rows differ only by cluster. Driven through
+    /// the native rows: setting the store's selection directly would pass even when the List cannot
+    /// tell one cluster's `Pods` from the other's.
+    static func checkListRows(_ fixture: PodBrowsingFixture, window: NSWindow) async throws -> String {
+        let store = fixture.store
+        let expected = store.clusters.filter { $0.state == .connected }.flatMap { cluster in
+            [.cluster(cluster.id)] + ResourceKind.allCases.map { SidebarSelection.list(cluster.id, $0) }
+        }
+        guard expected.count == 2 * (1 + ResourceKind.allCases.count), let table = sidebar(in: window) else {
+            throw Failure.measured("two connected clusters are required, rows expected: \(expected.count)")
+        }
+        // The connected clusters are the fixture's first two, directly below the section header.
+        for (offset, selection) in expected.enumerated() {
+            let row = offset + 1
+            table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+            // Long enough for SwiftUI to write its own idea of the selection back to the table.
+            try await Task.sleep(for: .milliseconds(200))
+            guard store.sidebarSelection == selection, store.selectedContext?.name == selection.clusterName,
+                  table.selectedRowIndexes == IndexSet(integer: row) else {
+                throw Failure.measured("row \(row) expected \(selection), store has "
+                    + "\(String(describing: store.sidebarSelection)), native rows \(Array(table.selectedRowIndexes))")
+            }
+        }
+        return "each of \(expected.count) native rows across two connected clusters selects alone and focuses its own cluster"
+    }
+
     private static func namespaceField(in window: NSWindow) -> NSTextField? {
         PodBrowsingValidation.windowRoot(window).flatMap {
             descendants($0).compactMap { $0 as? NSTextField }.first { $0.placeholderString == "Namespace" }
